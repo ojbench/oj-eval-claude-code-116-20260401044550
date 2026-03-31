@@ -72,9 +72,17 @@ struct Snake{
       return false;
     }
 
-    // Check self collision (before adding new head)
-    for (const auto& segment : body) {
-      if (segment.first == head_x && segment.second == head_y) {
+    // Check if ate food
+    bool ate_food = is_food(map, head_x, head_y);
+
+    // Check self collision
+    // If not eating food, the tail will be removed, so we can ignore collision with tail
+    for (size_t i = 0; i < body.size(); i++) {
+      if (body[i].first == head_x && body[i].second == head_y) {
+        // If moving to tail position and not eating food, it's OK (tail will move)
+        if (!ate_food && i == body.size() - 1) {
+          continue;
+        }
         return false;
       }
     }
@@ -82,8 +90,7 @@ struct Snake{
     // Add new head
     body.push_front({head_x, head_y});
 
-    // Check if ate food
-    if (is_food(map, head_x, head_y)) {
+    if (ate_food) {
       eat_food(map, head_x, head_y);
       // Don't remove tail - snake grows
     } else {
